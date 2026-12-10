@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b2a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PT TEST">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pilot Tools TEST</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+ :root{--bg:#0b2a5b;--fg:#fff;--card:#fff;--ink:#14213d;--red:#c8102e}
+ *{box-sizing:border-box}
+ body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+ .wrap{max-width:480px;margin:0 auto}
+ h1{font-size:26px;margin:8px 0 18px;display:flex;align-items:center;gap:10px}
+ h1 img{width:40px;height:40px;border-radius:9px}
+ .card{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;margin-bottom:14px}
+ .card h2{margin:0 0 8px;font-size:19px}
+ .disc{color:var(--red);font-weight:700;margin:0 0 12px}
+ label{display:block;font-weight:600;margin:12px 0 6px}
+ input{width:100%;font-size:19px;padding:12px;border:2px solid var(--ink);border-radius:10px}
+ button{width:100%;margin-top:14px;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--bg);color:#fff}
+ button.sec{background:#e8ecf4;color:var(--ink)}
+ button:disabled{opacity:.6}
+ .msg{color:var(--red);font-weight:600;margin-top:10px;min-height:1em}
+ .ok{color:#0a7a3d}
+ .sub{font-size:14px;color:#5a6478}
+ ol{padding-left:22px;margin:8px 0}
+ .hide{display:none}
+ .top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
+ .top h1{margin:0}
+ .lang{display:flex;gap:6px}
+ .lb{width:auto;margin:0;padding:4px 10px;font-size:14px;border:1px solid #fff;background:transparent;border-radius:16px}
+ .lb.on{background:#fff;color:var(--bg)}
+ .beta{background:#ffd34d;color:#3a2a00;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600;font-size:15px}
+ .readme{background:#e8ecf4;font-size:15px}
+ .readme h2{font-size:17px}
+ .readme ul{padding-left:20px;margin:6px 0}
+ .or{text-align:center;font-size:22px;font-weight:800;margin:18px 0 6px;letter-spacing:2px;color:var(--ink)}
+ .or::before,.or::after{content:"";display:inline-block;width:30%;height:2px;background:#c9d1e0;vertical-align:middle;margin:0 12px}
+ #boot{text-align:center;margin-top:30vh;font-size:18px;opacity:.85}
+ .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+ .pk{margin:0;padding:18px 8px 14px;background:#e8ecf4;color:var(--ink);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;gap:6px}
+ .pk.det{border-color:var(--bg)}
+ .pki{font-size:44px;line-height:1}
+ .pkd{font-size:12px;font-weight:600;color:#5a6478;min-height:1em}
+ .steps li{margin:6px 0}
+ .note{background:#fff4d6;border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0}
+ details.oth{margin-top:10px;font-size:15px}
+ details.oth summary{cursor:pointer;font-weight:600;color:var(--bg)}
+ details.oth h3{font-size:15px;margin:10px 0 4px}
+</style>
+</head>
+<body>
+<div id="boot">✈ Pilot Tools…</div>
+<div class="wrap hide" id="ui">
+ <div class="top"><h1><img src="icon-180.png" alt="">Pilot Tools <span style="background:#c8102e;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;letter-spacing:.08em;vertical-align:middle">TEST</span></h1>
+  <div class="lang"><button class="lb" data-l="pl">PL</button><button class="lb" data-l="en">ENG</button></div></div>
+ <div class="beta" data-t="beta"></div>
+
+ <!-- 1. wybór telefonu -->
+ <div class="card hide" id="pick">
+  <h2 data-t="pickH"></h2>
+  <p class="sub" data-t="pickP"></p>
+  <div class="pick">
+   <button class="pk" id="pkA"><span class="pki">🤖</span><b>Android</b><span class="pkd" id="pdA"></span></button>
+   <button class="pk" id="pkI"><span class="pki">📱</span><b>iPhone / iPad</b><span class="pkd" id="pdI"></span></button>
+  </div>
+ </div>
+
+ <!-- 2a. Android: ikona korzysta z danych przeglądarki – rejestracja od razu -->
+ <div class="card hide" id="and">
+  <h2>Android</h2>
+  <p data-t="andP"></p>
+  <div id="andInapp" class="note hide" data-t="inapp"></div>
+  <h3 id="andBrH" style="margin:12px 0 4px;font-size:16px"></h3>
+  <ol class="steps" id="andSteps"></ol>
+  <details class="oth"><summary data-t="other"></summary><div id="andOther"></div></details>
+  <button id="andGo" data-t="andGo"></button>
+  <button class="sec" id="andBack" data-t="chg"></button>
+ </div>
+
+ <!-- 2b. iPhone / iPad: najpierw ikona (osobna pamięć), rejestracja w aplikacji z ikony -->
+ <div class="card hide" id="ios">
+  <h2 data-t="iosH"></h2>
+  <p data-t="iosP"></p>
+  <div id="iosInapp" class="note hide" data-t="inapp"></div>
+  <h3 id="iosBrH" style="margin:12px 0 4px;font-size:16px"></h3>
+  <ol class="steps" id="iosSteps"></ol>
+  <details class="oth"><summary data-t="other"></summary><div id="iosOther"></div></details>
+  <button class="sec" id="iosSkip" data-t="iosSkip"></button>
+  <button class="sec" id="iosBack" data-t="chg"></button>
+ </div>
+
+ <!-- adres już zarejestrowany -->
+ <div class="card hide" id="known">
+  <h2 data-t="knH"></h2>
+  <p id="knP"></p>
+  <p data-t="knOpen"></p>
+  <div class="msg" id="mk"></div>
+  <button id="knMore" data-t="knMore"></button>
+  <button class="sec" id="knBack" data-t="back3"></button>
+ </div>
+
+ <div class="card hide" id="st1">
+  <p class="disc" data-t="disc"></p>
+  <h2 data-t="regH"></h2>
+  <p data-t="regP"></p>
+  <label for="mail" data-t="mailL"></label>
+  <input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+  <div class="msg" id="m1"></div>
+  <button id="b1" data-t="send"></button>
+  <div class="or" data-t="or"></div>
+  <p class="sub" data-t="altP"></p>
+  <button class="sec" id="alt1" data-t="alt"></button>
+  <button class="sec hide" id="st1Back" data-t="chg"></button>
+ </div>
+
+ <div class="card hide" id="st2">
+  <h2 data-t="codeH"></h2>
+  <p><span data-t="codeP1"></span> <b id="mailShow"></b>. <span data-t="codeP2"></span></p>
+  <label for="code" data-t="codeL"></label>
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+  <div class="msg" id="m2"></div>
+  <button id="b2" data-t="confirm"></button>
+  <button class="sec" id="back" data-t="back"></button>
+  <button class="sec" id="noCode" data-t="noCode"></button>
+ </div>
+
+ <div class="card hide" id="st3">
+  <h2 data-t="revH"></h2>
+  <p><span data-t="revP"></span> (<b id="mailShow3"></b>):</p>
+  <p><span data-t="to"></span> <b id="srvMail">…</b><br><span data-t="subj"></span> <b id="revCode">…</b><br><span class="sub" data-t="empty"></span></p>
+  <button class="sec" id="openMail" data-t="openMail"></button>
+  <div class="msg" id="m3"></div>
+  <button id="b3" data-t="sent"></button>
+  <button class="sec" id="back3" data-t="back3"></button>
+ </div>
+
+ <div class="card readme">
+  <h2 data-t="rmH"></h2>
+  <ul><li data-t="rm1"></li><li data-t="rm2"></li><li data-t="rm3"></li><li data-t="rm4"></li></ul>
+ </div>
+ <p class="sub" style="color:#c9d3e6" data-t="conf"></p>
+</div>
+
+<script>
+"use strict";
+/* ====== KONFIGURACJA: adres wdrożenia Google Apps Script (…/exec) ====== */
+const API = "https://script.google.com/macros/s/AKfycbycByQm4DxeNB3y1D2rmcabssLJwWYYK2IUx3fbnIkAlkl4O93psvoi8n2t9-r3EQychg/exec";   // ŚRODOWISKO TESTOWE – serwer „Pilot Tools Serwer TEST”
+
+
+/* ====== JĘZYK ekranu rejestracji (PL / ENG) – wybór przechodzi do aplikacji ====== */
+const TXT={
+ pl:{beta:"Faza testowa – aplikacja jest testowana i może zawierać błędy.",
+  pickH:"Na jakim telefonie?",pickP:"Wybierz system – pokażemy, jak dodać ikonę i zarejestrować się tylko raz.",det:"ten telefon",chg:"Zmień telefon",other:"Inna przeglądarka",inBr:"Twoja przeglądarka:",
+  andP:"Na Androidzie ikona korzysta z danych przeglądarki, w której ją dodasz. Zarejestruj się w tej przeglądarce, a potem dodaj ikonę – <b>zrobisz to tylko raz</b>.",andGo:"Przejdź do rejestracji",
+  andReg:"Zarejestruj się (następny ekran).",andLast:"Otwieraj aplikację z ikony – działa bez internetu.",
+  andB:{chrome:["Chrome",["Po rejestracji dotknij <b>⋮</b> (menu, prawy górny róg).","Wybierz <b>„Dodaj do ekranu głównego”</b> albo <b>„Zainstaluj aplikację”</b> → <b>Zainstaluj</b>. Aplikacja sama też to zaproponuje."]],
+   samsung:["Samsung Internet",["Po rejestracji dotknij <b>☰</b> (menu na dole).","Wybierz <b>„Dodaj stronę do”</b> → <b>„Ekran startowy”</b>."]],
+   firefox:["Firefox",["Po rejestracji dotknij <b>⋮</b> (menu).","Wybierz <b>„Dodaj do ekranu głównego”</b>."]],
+   edge:["Edge",["Po rejestracji dotknij <b>⋯</b> (menu na dole).","Wybierz <b>„Dodaj do telefonu”</b>."]]},
+  iosH:"iPhone / iPad: najpierw ikona",iosP:"Na iPhonie i iPadzie ikona na ekranie początkowym ma <b>osobną pamięć</b> i nie widzi rejestracji z przeglądarki. Dlatego najpierw dodaj ikonę, a zarejestruj się dopiero w aplikacji otwartej z ikony – <b>wtedy tylko raz</b>.",
+  iosLast:"Zamknij przeglądarkę, otwórz <b>Pilot Tools</b> z ikony i tam się zarejestruj.",
+  iosB:{safari:["Safari",["Dotknij <b>Udostępnij</b> (kwadrat ze strzałką) na dole lub u góry. W nowszym iOS najpierw <b>⋯</b> obok adresu.","Wybierz <b>„Do ekranu początkowego”</b>. Jeśli widzisz przełącznik „Otwórz jako aplikację”, zostaw go włączony.","Dotknij <b>Dodaj</b>."]],
+   chrome:["Chrome",["Dotknij <b>Udostępnij</b> w pasku adresu (prawy górny róg).","Przewiń listę i wybierz <b>„Do ekranu początkowego”</b>.","Dotknij <b>Dodaj</b>."]],
+   edge:["Edge",["Dotknij <b>⋯</b> (menu), potem <b>Udostępnij</b>.","Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>."]],
+   firefox:["Firefox",["Dotknij <b>☰</b> (menu), potem <b>Udostępnij</b>.","Wybierz <b>„Do ekranu początkowego”</b> → <b>Dodaj</b>."]]},
+  inapp:"Link otworzył się w innej aplikacji (np. poczty). Otwórz go w <b>Safari</b> albo <b>Chrome</b> – tylko tam da się dodać ikonę.",
+  iosSkip:"Nie mogę dodać ikony – zarejestruj w przeglądarce",iosWarn:"Rejestracja w przeglądarce nie przeniesie się do ikony. Jeśli później dodasz ikonę, trzeba będzie zarejestrować się jeszcze raz. Kontynuować?",
+  knH:"Ten adres jest już zarejestrowany",knP1:"Adres ma już zarejestrowane urządzenia:",knOpen:"Jeśli to ten sam telefon, <b>nie rejestruj się ponownie</b> – otwórz aplikację tak jak za pierwszym razem: z ikony na ekranie początkowym albo w tej samej przeglądarce.",knMore:"Rejestruję kolejne urządzenie",
+  knLimit:"Osiągnięto limit urządzeń dla tego adresu. Jeśli zmieniłeś telefon, napisz na <b>ftl.pilot.app@gmail.com</b> – zwolnimy miejsce.",
+  disc:"Aplikacja jest wyłącznie narzędziem pomocniczym i może zawierać błędy.",regH:"Rejestracja",regP:"Wpisz służbowy adres e-mail. Aplikacja wyśle na niego jednorazowy kod.",mailL:"E-mail służbowy",send:"Wyślij kod",or:"LUB",alt:"Potwierdź e-mailem ze swojej poczty",altP:"Jeśli kod z e-maila nie dociera (np. kwarantanna), wpisz adres powyżej i wyślij krótką wiadomość ze swojej poczty służbowej.",sending:"Wysyłanie…",
+  codeH:"Kod z e-maila",codeP1:"Kod wysłany na",codeP2:"Ważny 60 minut. Jeśli nie ma go w skrzynce, sprawdź spam i kwarantannę poczty służbowej.",codeL:"Kod (6 cyfr)",confirm:"Potwierdź i pobierz aplikację",downloading:"Pobieranie aplikacji…",back:"Zmień adres / wyślij ponownie",noCode:"Kod nie przychodzi?",
+  revH:"Potwierdzenie e-mailem od Ciebie",revP:"Wyślij <b>ze swojej poczty służbowej</b> wiadomość",to:"Do:",subj:"Temat:",empty:"Treść może być pusta.",openMail:"Otwórz pocztę",sent:"Wysłałem – sprawdź",checking:"Sprawdzanie…",back3:"Wróć",
+  rmH:"Jak to działa",rm1:"Pilot Tools nie instaluje się jak zwykła aplikacja ze sklepu. Na ekranie głównym pojawia się <b>skrót z ikoną</b>, który otwiera aplikację w przeglądarce.",rm2:"Po rejestracji aplikacja działa <b>offline</b> – bez internetu.",rm3:"<b>Aplikacja nie wysyła żadnych danych.</b> Wszystko, co wpiszesz (grafik, godziny, ustawienia), zostaje w telefonie. Internet jest potrzebny tylko do rejestracji i pobrania aktualizacji.",rm4:"Błędy i sugestie: <b>ftl.pilot.app@gmail.com</b>",
+  conf:"Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego. Prosimy, nie udostępniaj aplikacji nikomu.",
+  badMail:"Adres e-mail nie został zaakceptowany.",offline:"Brak internetu. Rejestracja wymaga połączenia.",net:"Błąd połączenia z serwerem. Spróbuj ponownie.",code6:"Wpisz 6 cyfr z e-maila.",badCode:"Kod nieprawidłowy.",fail:"Nie udało się.",notFound:"Nie znaleziono wiadomości."},
+ en:{beta:"Test phase – the app is being tested and may contain errors.",
+  pickH:"Which phone?",pickP:"Choose the system – we will show you how to add the icon and register just once.",det:"this phone",chg:"Change phone",other:"Another browser",inBr:"Your browser:",
+  andP:"On Android the icon uses the data of the browser in which you add it. Register in that browser and then add the icon – <b>you do it just once</b>.",andGo:"Go to registration",
+  andReg:"Register (next screen).",andLast:"Open the app from the icon – it works offline.",
+  andB:{chrome:["Chrome",["After registering tap <b>⋮</b> (menu, top right).","Choose <b>„Add to Home screen”</b> or <b>„Install app”</b> → <b>Install</b>. The app will also offer this by itself."]],
+   samsung:["Samsung Internet",["After registering tap <b>☰</b> (menu at the bottom).","Choose <b>„Add page to”</b> → <b>„Home screen”</b>."]],
+   firefox:["Firefox",["After registering tap <b>⋮</b> (menu).","Choose <b>„Add to Home screen”</b>."]],
+   edge:["Edge",["After registering tap <b>⋯</b> (menu at the bottom).","Choose <b>„Add to phone”</b>."]]},
+  iosH:"iPhone / iPad: icon first",iosP:"On iPhone and iPad the Home Screen icon has <b>separate storage</b> and does not see a registration made in the browser. So add the icon first and register only in the app opened from the icon – <b>then just once</b>.",
+  iosLast:"Close the browser, open <b>Pilot Tools</b> from the icon and register there.",
+  iosB:{safari:["Safari",["Tap <b>Share</b> (square with an arrow) at the bottom or top. On newer iOS first tap <b>⋯</b> next to the address.","Choose <b>„Add to Home Screen”</b>. If you see the „Open as Web App” switch, leave it on.","Tap <b>Add</b>."]],
+   chrome:["Chrome",["Tap <b>Share</b> in the address bar (top right).","Scroll the list and choose <b>„Add to Home Screen”</b>.","Tap <b>Add</b>."]],
+   edge:["Edge",["Tap <b>⋯</b> (menu), then <b>Share</b>.","Choose <b>„Add to Home Screen”</b> → <b>Add</b>."]],
+   firefox:["Firefox",["Tap <b>☰</b> (menu), then <b>Share</b>.","Choose <b>„Add to Home Screen”</b> → <b>Add</b>."]]},
+  inapp:"The link opened inside another app (e.g. mail). Open it in <b>Safari</b> or <b>Chrome</b> – only there can you add the icon.",
+  iosSkip:"I can't add the icon – register in the browser",iosWarn:"A registration in the browser does not carry over to the icon. If you add the icon later, you will have to register again. Continue?",
+  knH:"This address is already registered",knP1:"This address already has registered devices:",knOpen:"If it is the same phone, <b>do not register again</b> – open the app the same way as the first time: from the Home Screen icon or in the same browser.",knMore:"I'm registering another device",
+  knLimit:"The device limit for this address has been reached. If you changed your phone, write to <b>ftl.pilot.app@gmail.com</b> – we will free a slot.",
+  disc:"The app is only an aid and may contain errors.",regH:"Registration",regP:"Enter your work e-mail address. The app will send a one-time code to it.",mailL:"Work e-mail",send:"Send code",or:"OR",alt:"Confirm with an e-mail from your mailbox",altP:"If the e-mail code does not arrive (e.g. quarantine), enter your address above and send a short message from your work mailbox.",sending:"Sending…",
+  codeH:"Code from the e-mail",codeP1:"Code sent to",codeP2:"Valid for 60 minutes. If it is not in your inbox, check spam and the quarantine of your work mailbox.",codeL:"Code (6 digits)",confirm:"Confirm and download the app",downloading:"Downloading the app…",back:"Change address / send again",noCode:"No code?",
+  revH:"Confirm with an e-mail from you",revP:"Send a message <b>from your work mailbox</b>",to:"To:",subj:"Subject:",empty:"The message can be empty.",openMail:"Open mail",sent:"I sent it – check",checking:"Checking…",back3:"Back",
+  rmH:"How it works",rm1:"Pilot Tools is not installed like a normal app from a store. A <b>shortcut with an icon</b> appears on your home screen and opens the app in the browser.",rm2:"After registration the app works <b>offline</b> – no internet needed.",rm3:"<b>The app does not send any data.</b> Everything you enter (roster, times, settings) stays on your phone. Internet is only needed to register and download updates.",rm4:"Bugs and suggestions: <b>ftl.pilot.app@gmail.com</b>",
+  conf:"Contains data from restricted documents – for work use only. Please do not share the app with anyone.",
+  badMail:"The e-mail address was not accepted.",offline:"No internet. Registration needs a connection.",net:"Server connection error. Please try again.",code6:"Enter the 6 digits from the e-mail.",badCode:"Wrong code.",fail:"Failed.",notFound:"Message not found."}};
+const SRV_EN={"Adres e-mail nie został zaakceptowany.":"The e-mail address was not accepted.","Za dużo prób. Spróbuj ponownie za godzinę.":"Too many attempts. Try again in an hour.","Dzisiejszy limit wysyłki kodów został wyczerpany. Spróbuj jutro.":"Today's code sending limit has been reached. Try again tomorrow.","Kod wygasł. Wyślij nowy.":"The code has expired. Send a new one.","Za dużo błędnych prób. Wyślij nowy kod.":"Too many wrong attempts. Send a new code.","Kod nieprawidłowy.":"Wrong code.","Osiągnięto limit urządzeń dla tego adresu. Skontaktuj się z administratorem.":"Device limit reached for this address. Contact the administrator.","Dostęp na tym urządzeniu został zablokowany.":"Access on this device has been blocked.","Czas minął. Wróć i zacznij od nowa.":"Time is up. Go back and start again.","Błąd serwera. Spróbuj później.":"Server error. Try later.","Błędne żądanie.":"Bad request."};
+let LG=(()=>{ try{ const ts=JSON.parse(localStorage.getItem("ftl_ts3")||"{}"); if(ts.lang) return ts.lang; }catch(_){} return /^pl/i.test(navigator.language||"pl")?"pl":"en"; })();
+const T=k=>TXT[LG][k]||TXT.pl[k]||k;
+const SM=m=>{ if(LG!=="en"||!m) return m; if(SRV_EN[m]) return SRV_EN[m]; if(/^Wiadomość jeszcze nie dotarła/.test(m)) return "The message has not arrived yet. Wait a moment and check again."+(m.match(/\(temat dokładnie: (.+)\)\.?$/)?" (subject exactly: "+m.match(/\(temat dokładnie: (.+)\)/)[1]+")":""); return m; };
+function applyLang(){ document.documentElement.lang=LG; document.querySelectorAll("[data-t]").forEach(el=>el.innerHTML=T(el.dataset.t)); document.querySelectorAll(".lb").forEach(b=>b.classList.toggle("on",b.dataset.l===LG)); }
+function setLang(l){ LG=l; try{ const ts=JSON.parse(localStorage.getItem("ftl_ts3")||"{}"); ts.lang=l; localStorage.setItem("ftl_ts3",JSON.stringify(ts)); }catch(_){} applyLang(); if (typeof reLang === "function") reLang(); }
+const $ = id => document.getElementById(id);
+const show = (id, on = true) => $(id).classList.toggle("hide", !on);
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const UA = navigator.userAgent, isAnd = /Android/i.test(UA);
+const iosBr = /CriOS/.test(UA) ? "chrome" : /EdgiOS/.test(UA) ? "edge" : /FxiOS/.test(UA) ? "firefox" : "safari";
+const andBr = /SamsungBrowser/.test(UA) ? "samsung" : /Firefox/.test(UA) ? "firefox" : /EdgA/.test(UA) ? "edge" : "chrome";
+const inApp = !standalone && ((isIOS && !/Safari\//.test(UA)) || (isAnd && /; wv\)/.test(UA)) || /FBAN|FBAV|Instagram|GSA\/|MicroMessenger/.test(UA));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+function idb(mode, fn) {
+  return new Promise((res, rej) => {
+    const o = indexedDB.open("pt", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("kv");
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => {
+      const tx = o.result.transaction("kv", mode), r = fn(tx.objectStore("kv"));
+      tx.oncomplete = () => res(r && r.result);
+      tx.onerror = () => rej(tx.error);
+    };
+  });
+}
+async function call(body) {
+  const r = await fetch(API, { method: "POST", body: JSON.stringify(body) }); // text/plain – bez preflight
+  if (!r.ok) throw new Error("serwer " + r.status);
+  return r.json();
+}
+function devId() {
+  let d = localStorage.getItem("pt_dev");
+  if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem("pt_dev", d); }
+  return d;
+}
+function launch(html) {
+  localStorage.setItem("pt_api", API); localStorage.setItem("pt_ch", "test");
+  document.open(); document.write(html); document.close();
+  // linki potrzebne do instalacji / ikony – po podmianie dokumentu
+  document.head.insertAdjacentHTML("beforeend",
+    '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PT TEST">');
+}
+function saveReg(email, ver) {
+  let R = null; try { R = JSON.parse(localStorage.getItem("ftl_reg") || "null"); } catch (_) {}
+  R = R || { first: Date.now(), list: [] };
+  if (!R.list.some(x => x.email === email)) R.list.unshift({ email, date: Date.now(), ver });
+  localStorage.setItem("ftl_reg", JSON.stringify(R));
+}
+
+/* ---- start ---- */
+(async () => {
+  let html = null;
+  try { html = await idb("readonly", s => s.get("html")); } catch (_) {}
+  if (html) { launch(html); return; }
+  show("boot", false); show("ui"); applyLang();
+  document.querySelectorAll(".lb").forEach(b => b.onclick = () => setLang(b.dataset.l));
+  startUI();
+})();
+
+/* ---- prowadzenie: wybór telefonu → instrukcja dla przeglądarki → rejestracja ---- */
+const PAGES = ["pick", "and", "ios", "st1", "st2", "st3", "known"];
+let KIND = "", FROM = "pick", MORE = false, KNEXT = "reg";
+function page(id) { PAGES.forEach(p => show(p, p === id)); window.scrollTo(0, 0); }
+function startUI() {
+  if (standalone) { page("st1"); return; }          // otwarte z ikony – od razu rejestracja
+  page("pick");
+  const d = isIOS ? "I" : isAnd ? "A" : "";
+  if (d) { $("pk" + d).classList.add("det"); $("pd" + d).textContent = T("det"); }
+}
+function steps(kind) {
+  const B = T(kind === "ios" ? "iosB" : "andB"), cur = kind === "ios" ? iosBr : andBr;
+  const mk = st => (kind === "and" ? ["<li>" + T("andReg") + "</li>"] : []).concat(st.map(x => "<li>" + x + "</li>"))
+    .concat(["<li>" + T(kind === "ios" ? "iosLast" : "andLast") + "</li>"]).join("");
+  $(kind + "BrH").innerHTML = T("inBr") + " " + B[cur][0];
+  $(kind + "Steps").innerHTML = mk(B[cur][1]);
+  $(kind + "Other").innerHTML = Object.keys(B).filter(k => k !== cur).map(k => "<h3>" + B[k][0] + "</h3><ol class='steps'>" + mk(B[k][1]) + "</ol>").join("");
+  show(kind + "Inapp", inApp);
+}
+function reLang() { if (KIND) steps(KIND); const d = isIOS ? "I" : isAnd ? "A" : ""; if (d) $("pd" + d).textContent = T("det"); }
+function toReg(from) { FROM = from; page("st1"); show("st1Back", !standalone); }
+$("pkA").onclick = () => { KIND = "and"; steps("and"); page("and"); };
+$("pkI").onclick = () => { KIND = "ios"; steps("ios"); page("ios"); };
+$("andGo").onclick = () => toReg("and");
+$("iosSkip").onclick = () => { if (!confirm(T("iosWarn"))) return; toReg("ios"); };
+$("andBack").onclick = $("iosBack").onclick = () => page("pick");
+$("st1Back").onclick = () => page(FROM);
+
+/* ---- adres już zarejestrowany: ten sam telefon → otwórz jak wcześniej; kolejne urządzenie → kontynuuj ---- */
+function knownRes(r, next, msgEl) {
+  if (!r || !r.known) return false;
+  if (r.limit) { $(msgEl).innerHTML = T("knLimit"); return true; }
+  KNEXT = next; $("knP").innerHTML = T("knP1") + " <b>" + r.known + " / " + r.max + "</b>."; page("known");
+  return true;
+}
+$("knMore").onclick = () => { MORE = true; page("st1"); if (KNEXT === "rev") startRev("m1", "st1"); else $("b1").click(); };
+$("knBack").onclick = () => { MORE = false; page("st1"); };
+$("mail").addEventListener("input", () => { MORE = false; });
+
+let EMAIL = "";
+$("b1").onclick = async () => {
+  const m = $("mail").value.trim().toLowerCase(); $("m1").textContent = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = T("badMail"); return; }
+  if (!navigator.onLine) { $("m1").textContent = T("offline"); return; }
+  $("b1").disabled = true; $("b1").textContent = T("sending");
+  try {
+    const r = await call({ a: "reg", email: m, dev: devId(), more: MORE });
+    if (knownRes(r, "reg", "m1")) { EMAIL = m; return; }
+    if (!r.ok) { $("m1").textContent = SM(r.msg) || T("badMail"); return; }
+    EMAIL = m; $("mailShow").textContent = m; page("st2"); $("code").focus();
+  } catch (e) { $("m1").textContent = T("net"); }
+  finally { $("b1").disabled = false; $("b1").textContent = T("send"); }
+};
+$("mail").addEventListener("keydown", e => { if (e.key === "Enter") $("b1").click(); });
+
+$("b2").onclick = async () => {
+  const c = $("code").value.replace(/\D/g, ""); $("m2").textContent = "";
+  if (c.length !== 6) { $("m2").textContent = T("code6"); return; }
+  $("b2").disabled = true; $("b2").textContent = T("downloading");
+  try {
+    const r = await call({ a: "code", email: EMAIL, code: c, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
+    if (!r.ok) { $("m2").textContent = SM(r.msg) || T("badCode"); return; }
+    await finish(r);
+  } catch (e) { $("m2").textContent = T("net"); }
+  finally { if ($("b2")) { $("b2").disabled = false; $("b2").textContent = T("confirm"); } }
+};
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("b2").click(); });
+$("back").onclick = () => page("st1");
+
+/* ---- Android: propozycję instalacji zachowaj na później – przycisk pokaże aplikacja po rejestracji ---- */
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.__ptBIP = e; });
+
+/* ---- awaryjnie: potwierdzenie wiadomością wysłaną z poczty służbowej ---- */
+async function finish(r) {
+  localStorage.setItem("pt_tok", r.tok);
+  saveReg(r.email, r.ver);
+  await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); });
+  launch(r.html);
+}
+async function startRev(msgId, fromId) {
+  $(msgId).textContent = "";
+  try {
+    const r = await call({ a: "revstart", email: EMAIL, dev: devId(), more: MORE });
+    if (knownRes(r, "rev", msgId)) return;
+    if (!r.ok) { $(msgId).textContent = SM(r.msg) || T("fail"); return; }
+    $("mailShow3").textContent = EMAIL; $("srvMail").textContent = r.to; $("revCode").textContent = r.subject;
+    $("openMail").onclick = () => { location.href = "mailto:" + r.to + "?subject=" + encodeURIComponent(r.subject); };
+    BACK3 = fromId; page("st3");
+  } catch (e) { $(msgId).textContent = T("net"); }
+}
+let BACK3 = "st2";
+$("noCode").onclick = () => startRev("m2", "st2");
+$("alt1").onclick = () => {
+  const m = $("mail").value.trim().toLowerCase(); $("m1").textContent = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = T("badMail"); return; }
+  if (!navigator.onLine) { $("m1").textContent = T("offline"); return; }
+  EMAIL = m; startRev("m1", "st1");
+};
+$("b3").onclick = async () => {
+  $("m3").textContent = ""; $("b3").disabled = true; $("b3").textContent = T("checking");
+  try {
+    const r = await call({ a: "revcheck", email: EMAIL, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
+    if (!r.ok) { $("m3").textContent = SM(r.msg) || T("notFound"); return; }
+    await finish(r);
+  } catch (e) { $("m3").textContent = T("net"); }
+  finally { if ($("b3")) { $("b3").disabled = false; $("b3").textContent = T("sent"); } }
+};
+$("back3").onclick = () => page(BACK3);
+</script>
+</body>
+</html>

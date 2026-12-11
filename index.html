@@ -262,10 +262,20 @@ function saveReg(email, ver) {
 }
 
 /* ---- start ---- */
+/* WERSJA TESTOWA: link z kluczem (…/pilot-tools-test/#k=KLUCZ) otwiera aplikację bez rejestracji.
+   Klucz jest tylko w linku (nie w tym pliku); serwer testowy porównuje go z właściwością LINK_KEY. */
+const LINK_KEY = (() => { const m = /[#&?]k=([A-Za-z0-9_-]{8,})/.exec(location.hash + "&" + location.search); return m ? m[1] : ""; })();
 (async () => {
   let html = null;
+  if (LINK_KEY && localStorage.getItem("pt_tok") !== "LINK:" + LINK_KEY && !/^[0-9a-f-]{20,}$/i.test(localStorage.getItem("pt_tok") || "")) localStorage.setItem("pt_tok", "LINK:" + LINK_KEY);
   try { html = await idb("readonly", s => s.get("html")); } catch (_) {}
   if (html) { launch(html); return; }
+  if (LINK_KEY) {
+    try {
+      const r = await call({ a: "app", tok: "LINK:" + LINK_KEY, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
+      if (r && r.ok && r.html) { await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); }); launch(r.html); return; }
+    } catch (_) {}
+  }
   show("boot", false); show("ui"); applyLang();
   document.querySelectorAll(".lb").forEach(b => b.onclick = () => setLang(b.dataset.l));
   startUI();

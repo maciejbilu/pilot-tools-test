@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b2a5b">
@@ -182,7 +183,7 @@ const TXT={
   revH:"Potwierdzenie e-mailem od Ciebie",revP:"Wyślij <b>ze swojej poczty służbowej</b> wiadomość",to:"Do:",subj:"Temat:",empty:"Treść może być pusta.",openMail:"Otwórz pocztę",sent:"Wysłałem – sprawdź",checking:"Sprawdzanie…",back3:"Wróć",
   rmH:"Jak to działa",rm1:"Pilot Tools nie instaluje się jak zwykła aplikacja ze sklepu. Na ekranie głównym pojawia się <b>skrót z ikoną</b>, który otwiera aplikację w przeglądarce.",rm2:"Po rejestracji aplikacja działa <b>offline</b> – bez internetu.",rm3:"<b>Aplikacja nie wysyła żadnych danych.</b> Wszystko, co wpiszesz (grafik, godziny, ustawienia), zostaje w telefonie. Internet jest potrzebny tylko do rejestracji i pobrania aktualizacji.",rm4:"Błędy i sugestie: <b>ftl.pilot.app@gmail.com</b>",
   conf:"Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego. Prosimy, nie udostępniaj aplikacji nikomu.",
-  badMail:"Adres e-mail nie został zaakceptowany.",offline:"Brak internetu. Rejestracja wymaga połączenia.",net:"Błąd połączenia z serwerem. Spróbuj ponownie.",code6:"Wpisz 6 cyfr z e-maila.",badCode:"Kod nieprawidłowy.",fail:"Nie udało się.",notFound:"Nie znaleziono wiadomości."},
+  badMail:"Adres e-mail nie został zaakceptowany.",offline:"Brak internetu. Rejestracja wymaga połączenia.",net:"Błąd połączenia z serwerem. Spróbuj ponownie.",sig:"Pobrana aplikacja nie ma ważnego podpisu autora – instalację przerwano. Zgłoś to administratorowi.",code6:"Wpisz 6 cyfr z e-maila.",badCode:"Kod nieprawidłowy.",fail:"Nie udało się.",notFound:"Nie znaleziono wiadomości."},
  en:{beta:"Test phase – the app is being tested and may contain errors.",
   pickH:"Which phone?",pickP:"Choose the system – we will show you how to add the icon and register just once.",det:"this phone",chg:"Change phone",other:"Another browser",inBr:"Your browser:",
   andP:"On Android the icon uses the data of the browser in which you add it. Register in that browser and then add the icon – <b>you do it just once</b>.",andGo:"Go to registration",
@@ -206,7 +207,7 @@ const TXT={
   revH:"Confirm with an e-mail from you",revP:"Send a message <b>from your work mailbox</b>",to:"To:",subj:"Subject:",empty:"The message can be empty.",openMail:"Open mail",sent:"I sent it – check",checking:"Checking…",back3:"Back",
   rmH:"How it works",rm1:"Pilot Tools is not installed like a normal app from a store. A <b>shortcut with an icon</b> appears on your home screen and opens the app in the browser.",rm2:"After registration the app works <b>offline</b> – no internet needed.",rm3:"<b>The app does not send any data.</b> Everything you enter (roster, times, settings) stays on your phone. Internet is only needed to register and download updates.",rm4:"Bugs and suggestions: <b>ftl.pilot.app@gmail.com</b>",
   conf:"Contains data from restricted documents – for work use only. Please do not share the app with anyone.",
-  badMail:"The e-mail address was not accepted.",offline:"No internet. Registration needs a connection.",net:"Server connection error. Please try again.",code6:"Enter the 6 digits from the e-mail.",badCode:"Wrong code.",fail:"Failed.",notFound:"Message not found."}};
+  badMail:"The e-mail address was not accepted.",offline:"No internet. Registration needs a connection.",net:"Server connection error. Please try again.",sig:"The downloaded app has no valid author signature – installation stopped. Please report it to the administrator.",code6:"Enter the 6 digits from the e-mail.",badCode:"Wrong code.",fail:"Failed.",notFound:"Message not found."}};
 const SRV_EN={"Adres e-mail nie został zaakceptowany.":"The e-mail address was not accepted.","Za dużo prób. Spróbuj ponownie za godzinę.":"Too many attempts. Try again in an hour.","Dzisiejszy limit wysyłki kodów został wyczerpany. Spróbuj jutro.":"Today's code sending limit has been reached. Try again tomorrow.","Kod wygasł. Wyślij nowy.":"The code has expired. Send a new one.","Za dużo błędnych prób. Wyślij nowy kod.":"Too many wrong attempts. Send a new code.","Kod nieprawidłowy.":"Wrong code.","Osiągnięto limit urządzeń dla tego adresu. Skontaktuj się z administratorem.":"Device limit reached for this address. Contact the administrator.","Dostęp na tym urządzeniu został zablokowany.":"Access on this device has been blocked.","Czas minął. Wróć i zacznij od nowa.":"Time is up. Go back and start again.","Błąd serwera. Spróbuj później.":"Server error. Try later.","Błędne żądanie.":"Bad request."};
 let LG=(()=>{ try{ const ts=JSON.parse(localStorage.getItem("ftl_ts3")||"{}"); if(ts.lang) return ts.lang; }catch(_){} return /^pl/i.test(navigator.language||"pl")?"pl":"en"; })();
 const T=k=>TXT[LG][k]||TXT.pl[k]||k;
@@ -246,6 +247,24 @@ function devId() {
   if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem("pt_dev", d); }
   return d;
 }
+/* podpis autora: aplikację przyjmujemy tylko z ważnym podpisem (ECDSA P-256 / SHA-256) nad wersją bez znaku wodnego i odcisku */
+const PT_PUBS = [{"kty":"EC","x":"ho-0mxdpajqw3-JmX6lIJU5_xUyVZJoQwZWyaSAeHbI","y":"M4z-e7eyBtJoC5Vd2SIInc5jJYA4J77RHFhGlmxhSkg","crv":"P-256"}];
+const PT_WMRX = new RegExp("WM_" + "BAKED=(\"(?:[^\"\\\\]|\\\\.)*\")");
+function ptCanon(h) { return String(h).replace(/\n?<!--PTSIG:[A-Za-z0-9+\/=]+-->\s*$/, "").replace(PT_WMRX, "WM_" + "BAKED=" + '""').replace(/\u2060[\u200b\u200c]{0,64}\u2060/g, "\u2060\u2060"); }
+async function ptVerify(h) {
+  try {
+    const m = /<!--PTSIG:([A-Za-z0-9+\/=]+)-->\s*$/.exec(h); if (!m || !crypto.subtle) return false;
+    const sig = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)), data = new TextEncoder().encode(ptCanon(h));
+    for (const j of PT_PUBS) { const k = await crypto.subtle.importKey("jwk", j, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, sig, data)) return true; }
+  } catch (_) {}
+  return false;
+}
+async function checked(r) {   // false = brak ważnego podpisu: nic nie zapisujemy, zgłaszamy administratorowi
+  if (await ptVerify(r.html)) return true;
+  try { call({ a: "rep", what: "sig", ver: String(r.ver || "") }); } catch (_) {}
+  return false;
+}
 function launch(html) {
   localStorage.setItem("pt_api", API); localStorage.setItem("pt_ch", "test");
   document.open(); document.write(html); document.close();
@@ -273,7 +292,7 @@ const LINK_KEY = (() => { const m = /[#&?]k=([A-Za-z0-9_-]{8,})/.exec(location.h
   if (LINK_KEY) {
     try {
       const r = await call({ a: "app", tok: "LINK:" + LINK_KEY, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
-      if (r && r.ok && r.html) { await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); }); launch(r.html); return; }
+      if (r && r.ok && r.html && await checked(r)) { await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); }); launch(r.html); return; }
     } catch (_) {}
   }
   show("boot", false); show("ui"); applyLang();
@@ -344,7 +363,7 @@ $("b2").onclick = async () => {
     const r = await call({ a: "code", email: EMAIL, code: c, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
     if (!r.ok) { $("m2").textContent = SM(r.msg) || T("badCode"); return; }
     await finish(r);
-  } catch (e) { $("m2").textContent = T("net"); }
+  } catch (e) { $("m2").textContent = T(e && e.message === "sig" ? "sig" : "net"); }
   finally { if ($("b2")) { $("b2").disabled = false; $("b2").textContent = T("confirm"); } }
 };
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("b2").click(); });
@@ -355,6 +374,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window
 
 /* ---- awaryjnie: potwierdzenie wiadomością wysłaną z poczty służbowej ---- */
 async function finish(r) {
+  if (!await checked(r)) throw new Error("sig");
   localStorage.setItem("pt_tok", r.tok);
   saveReg(r.email, r.ver);
   await idb("readwrite", s => { s.put(r.html, "html"); s.put(r.ver, "ver"); });
@@ -385,7 +405,7 @@ $("b3").onclick = async () => {
     const r = await call({ a: "revcheck", email: EMAIL, dev: devId(), ua: navigator.userAgent.slice(0, 200) });
     if (!r.ok) { $("m3").textContent = SM(r.msg) || T("notFound"); return; }
     await finish(r);
-  } catch (e) { $("m3").textContent = T("net"); }
+  } catch (e) { $("m3").textContent = T(e && e.message === "sig" ? "sig" : "net"); }
   finally { if ($("b3")) { $("b3").disabled = false; $("b3").textContent = T("sent"); } }
 };
 $("back3").onclick = () => page(BACK3);

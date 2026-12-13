@@ -31,6 +31,9 @@
  button.sec{background:#e8ecf4;color:var(--ink)}
  button:disabled{opacity:.6}
  .msg{color:var(--red);font-weight:600;margin-top:10px;min-height:1em}
+ label.cons{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:14px 0 6px}
+ label.cons input{width:22px;height:22px;flex:none;margin-top:2px}
+ details.rodo{margin:4px 0 6px;font-size:.92em}details.rodo summary{cursor:pointer;font-weight:600;text-decoration:underline}details.rodo p{margin:8px 0}
  .ok{color:#0a7a3d}
  .sub{font-size:14px;color:#5a6478}
  ol{padding-left:22px;margin:8px 0}
@@ -116,6 +119,8 @@
   <p data-t="regP"></p>
   <label for="mail" data-t="mailL"></label>
   <input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+  <label class="cons"><input type="checkbox" id="cons"> <span data-t="cons"></span></label>
+  <details class="rodo"><summary data-t="rodoS"></summary><div data-t="rodoT"></div></details>
   <div class="msg" id="m1"></div>
   <button id="b1" data-t="send"></button>
   <div class="or" data-t="or"></div>
@@ -183,6 +188,8 @@ const TXT={
   revH:"Potwierdzenie e-mailem od Ciebie",revP:"Wyślij <b>ze swojej poczty służbowej</b> wiadomość",to:"Do:",subj:"Temat:",empty:"Treść może być pusta.",openMail:"Otwórz pocztę",sent:"Wysłałem – sprawdź",checking:"Sprawdzanie…",back3:"Wróć",
   rmH:"Jak to działa",rm1:"Pilot Tools nie instaluje się jak zwykła aplikacja ze sklepu. Na ekranie głównym pojawia się <b>skrót z ikoną</b>, który otwiera aplikację w przeglądarce.",rm2:"Po rejestracji aplikacja działa <b>offline</b> – bez internetu.",rm3:"<b>Aplikacja nie wysyła żadnych danych.</b> Wszystko, co wpiszesz (grafik, godziny, ustawienia), zostaje w telefonie. Internet jest potrzebny tylko do rejestracji i pobrania aktualizacji.",rm4:"Błędy i sugestie: <b>ftl.pilot.app@gmail.com</b>",
   conf:"Zawiera dane z dokumentacji niejawnej – wyłącznie do użytku służbowego. Prosimy, nie udostępniaj aplikacji nikomu.",
+  cons:"Zapoznałem(-am) się z informacją o danych osobowych i zgadzam się na ich przetwarzanie w celu rejestracji i korzystania z aplikacji.",rodoS:"Informacja o danych osobowych (RODO)",consNeed:"Zaznacz zgodę na przetwarzanie danych – bez niej rejestracja nie jest możliwa.",
+  rodoT:"<p><b>Administrator danych:</b> autor aplikacji Pilot Tools, kontakt: <b>ftl.pilot.app@gmail.com</b>.</p><p><b>Cel:</b> potwierdzenie, że aplikację dostaje pilot – pracownik firmy, wysłanie kodu, aktualizacje, odebranie dostępu oraz bezpieczeństwo (wykrywanie nadużyć, ustalenie źródła wycieku kopii).</p><p><b>Zakres:</b> służbowy adres e-mail, losowy identyfikator urządzenia, typ telefonu i przeglądarki, daty rejestracji i aktualizacji, numer wersji. Każda kopia aplikacji ma znak wodny i niewidoczny odcisk powiązany z adresem.</p><p><b>Podstawa:</b> Twoja zgoda (art. 6 ust. 1 lit. a RODO), wyrażona przy rejestracji. Możesz ją wycofać w każdej chwili, pisząc na adres kontaktowy – dostęp zostanie odebrany, a dane usunięte.</p><p><b>Odbiorcy:</b> Google (serwer, arkusz rejestracji i poczta działają w usługach Google); dane mogą być przetwarzane poza EOG na podstawie standardowych klauzul umownych Google. Nikt inny ich nie otrzymuje.</p><p><b>Okres:</b> do zakończenia testów albo wycofania zgody; potem dane są usuwane.</p><p><b>Twoje prawa:</b> dostęp do danych, ich sprostowanie, usunięcie, ograniczenie przetwarzania, przeniesienie, sprzeciw oraz skarga do Prezesa UODO.</p><p><b>Dane w telefonie</b> (grafik, wpisane godziny, ustawienia) zostają tylko w telefonie i nie są nigdzie wysyłane.</p>",
   badMail:"Adres e-mail nie został zaakceptowany.",offline:"Brak internetu. Rejestracja wymaga połączenia.",net:"Błąd połączenia z serwerem. Spróbuj ponownie.",sig:"Pobrana aplikacja nie ma ważnego podpisu autora – instalację przerwano. Zgłoś to administratorowi.",code6:"Wpisz 6 cyfr z e-maila.",badCode:"Kod nieprawidłowy.",fail:"Nie udało się.",notFound:"Nie znaleziono wiadomości."},
  en:{beta:"Test phase – the app is being tested and may contain errors.",
   pickH:"Which phone?",pickP:"Choose the system – we will show you how to add the icon and register just once.",det:"this phone",chg:"Change phone",other:"Another browser",inBr:"Your browser:",
@@ -207,6 +214,8 @@ const TXT={
   revH:"Confirm with an e-mail from you",revP:"Send a message <b>from your work mailbox</b>",to:"To:",subj:"Subject:",empty:"The message can be empty.",openMail:"Open mail",sent:"I sent it – check",checking:"Checking…",back3:"Back",
   rmH:"How it works",rm1:"Pilot Tools is not installed like a normal app from a store. A <b>shortcut with an icon</b> appears on your home screen and opens the app in the browser.",rm2:"After registration the app works <b>offline</b> – no internet needed.",rm3:"<b>The app does not send any data.</b> Everything you enter (roster, times, settings) stays on your phone. Internet is only needed to register and download updates.",rm4:"Bugs and suggestions: <b>ftl.pilot.app@gmail.com</b>",
   conf:"Contains data from restricted documents – for work use only. Please do not share the app with anyone.",
+  cons:"I have read the personal data notice and agree to the processing of my data for registration and use of the app.",rodoS:"Personal data notice (GDPR)",consNeed:"Tick the consent to data processing – registration is not possible without it.",
+  rodoT:"<p><b>Data controller:</b> the author of Pilot Tools, contact: <b>ftl.pilot.app@gmail.com</b>.</p><p><b>Purpose:</b> confirming that the app goes to a pilot employed by the company, sending the code, updates, revoking access and security (detecting misuse, tracing the source of a leaked copy).</p><p><b>Data:</b> work e-mail address, random device identifier, phone and browser type, registration and update dates, version number. Each copy of the app carries a watermark and an invisible fingerprint linked to the address.</p><p><b>Legal basis:</b> your consent (Art. 6(1)(a) GDPR), given at registration. You can withdraw it at any time by writing to the contact address – access will be revoked and the data deleted.</p><p><b>Recipients:</b> Google (the server, registration sheet and mail run on Google services); data may be processed outside the EEA under Google's standard contractual clauses. Nobody else receives it.</p><p><b>Retention:</b> until the end of testing or withdrawal of consent; then the data is deleted.</p><p><b>Your rights:</b> access, rectification, erasure, restriction, portability, objection and a complaint to the Polish supervisory authority (UODO).</p><p><b>Data on the phone</b> (roster, entered times, settings) stays on the phone and is never sent anywhere.</p>",
   badMail:"The e-mail address was not accepted.",offline:"No internet. Registration needs a connection.",net:"Server connection error. Please try again.",sig:"The downloaded app has no valid author signature – installation stopped. Please report it to the administrator.",code6:"Enter the 6 digits from the e-mail.",badCode:"Wrong code.",fail:"Failed.",notFound:"Message not found."}};
 const SRV_EN={"Adres e-mail nie został zaakceptowany.":"The e-mail address was not accepted.","Za dużo prób. Spróbuj ponownie za godzinę.":"Too many attempts. Try again in an hour.","Dzisiejszy limit wysyłki kodów został wyczerpany. Spróbuj jutro.":"Today's code sending limit has been reached. Try again tomorrow.","Kod wygasł. Wyślij nowy.":"The code has expired. Send a new one.","Za dużo błędnych prób. Wyślij nowy kod.":"Too many wrong attempts. Send a new code.","Kod nieprawidłowy.":"Wrong code.","Osiągnięto limit urządzeń dla tego adresu. Skontaktuj się z administratorem.":"Device limit reached for this address. Contact the administrator.","Dostęp na tym urządzeniu został zablokowany.":"Access on this device has been blocked.","Czas minął. Wróć i zacznij od nowa.":"Time is up. Go back and start again.","Błąd serwera. Spróbuj później.":"Server error. Try later.","Błędne żądanie.":"Bad request."};
 let LG=(()=>{ try{ const ts=JSON.parse(localStorage.getItem("ftl_ts3")||"{}"); if(ts.lang) return ts.lang; }catch(_){} return /^pl/i.test(navigator.language||"pl")?"pl":"en"; })();
@@ -343,10 +352,11 @@ let EMAIL = "";
 $("b1").onclick = async () => {
   const m = $("mail").value.trim().toLowerCase(); $("m1").textContent = "";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = T("badMail"); return; }
+  if (!$("cons").checked) { $("m1").textContent = T("consNeed"); return; }   // RODO: bez zgody nie wysyłamy adresu
   if (!navigator.onLine) { $("m1").textContent = T("offline"); return; }
   $("b1").disabled = true; $("b1").textContent = T("sending");
   try {
-    const r = await call({ a: "reg", email: m, dev: devId(), more: MORE });
+    const r = await call({ a: "reg", email: m, dev: devId(), more: MORE, cons: "rodo-1" });
     if (knownRes(r, "reg", "m1")) { EMAIL = m; return; }
     if (!r.ok) { $("m1").textContent = SM(r.msg) || T("badMail"); return; }
     EMAIL = m; $("mailShow").textContent = m; page("st2"); $("code").focus();
@@ -383,7 +393,7 @@ async function finish(r) {
 async function startRev(msgId, fromId) {
   $(msgId).textContent = "";
   try {
-    const r = await call({ a: "revstart", email: EMAIL, dev: devId(), more: MORE });
+    const r = await call({ a: "revstart", email: EMAIL, dev: devId(), more: MORE, cons: "rodo-1" });
     if (knownRes(r, "rev", msgId)) return;
     if (!r.ok) { $(msgId).textContent = SM(r.msg) || T("fail"); return; }
     $("mailShow3").textContent = EMAIL; $("srvMail").textContent = r.to; $("revCode").textContent = r.subject;
@@ -396,6 +406,7 @@ $("noCode").onclick = () => startRev("m2", "st2");
 $("alt1").onclick = () => {
   const m = $("mail").value.trim().toLowerCase(); $("m1").textContent = "";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("m1").textContent = T("badMail"); return; }
+  if (!$("cons").checked) { $("m1").textContent = T("consNeed"); return; }
   if (!navigator.onLine) { $("m1").textContent = T("offline"); return; }
   EMAIL = m; startRev("m1", "st1");
 };

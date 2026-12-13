@@ -257,21 +257,40 @@ function devId() {
   return d;
 }
 /* podpis autora: aplikację przyjmujemy tylko z ważnym podpisem (ECDSA P-256 / SHA-256) nad wersją bez znaku wodnego i odcisku */
-const PT_PUBS = [{"kty":"EC","x":"ho-0mxdpajqw3-JmX6lIJU5_xUyVZJoQwZWyaSAeHbI","y":"M4z-e7eyBtJoC5Vd2SIInc5jJYA4J77RHFhGlmxhSkg","crv":"P-256"}];
+/* ===== podpis wersji: klucz główny (fraza 24 słów) → podpisana lista kluczy → podpis aplikacji =====
+   Klucz główny podpisuje listę kluczy uprawnionych do publikacji (blok pt-keyring w pliku aplikacji).
+   Aplikację może podpisać klucz z listy albo klucz główny. Lista ma numer wersji – starszej niż już znana nie przyjmujemy. */
+const PT_ROOTS = [{"x": "8S4W3Ao36LLyHGcw2ckWapNaLiBPjl6LD0HevOqGi6U", "y": "7kokLrDBSzMN4p07Op2LmE0d5_qyPVGSuMBVB6YhRIk"}];
+const PT_LEGACY = [{ x: "ho-0mxdpajqw3-JmX6lIJU5_xUyVZJoQwZWyaSAeHbI", y: "M4z-e7eyBtJoC5Vd2SIInc5jJYA4J77RHFhGlmxhSkg" }];   // stary klucz .pem – tylko dla wersji sprzed listy kluczy
 const PT_WMRX = new RegExp("WM_" + "BAKED=(\"(?:[^\"\\\\]|\\\\.)*\")");
-function ptCanon(h) { return String(h).replace(/\n?<!--PTSIG:[A-Za-z0-9+\/=]+-->\s*$/, "").replace(PT_WMRX, "WM_" + "BAKED=" + '""').replace(/\u2060[\u200b\u200c]{0,64}\u2060/g, "\u2060\u2060"); }
-async function ptVerify(h) {
-  try {
-    const m = /<!--PTSIG:([A-Za-z0-9+\/=]+)-->\s*$/.exec(h); if (!m || !crypto.subtle) return false;
-    const sig = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)), data = new TextEncoder().encode(ptCanon(h));
-    for (const j of PT_PUBS) { const k = await crypto.subtle.importKey("jwk", j, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-      if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, sig, data)) return true; }
-  } catch (_) {}
-  return false;
+function ptCanon(h) { return String(h).replace(/\n?<!--PTSIG:[A-Za-z0-9+\/=]+-->\s*$/, "").replace(PT_WMRX, "WM_" + "BAKED=" + '""').replace(/⁠[​‌]{0,64}⁠/g, "⁠⁠"); }
+const PT_KRRX = /<script type="application\/json" id="pt-keyring">([^<]*)<\/script>/g;
+function ptKR(h) { let m, last = null; PT_KRRX.lastIndex = 0; while ((m = PT_KRRX.exec(String(h)))) last = m[1];
+  if (last == null) return null; try { const k = JSON.parse(last); return k && Array.isArray(k.keys) ? k : null; } catch (e) { return null; } }
+function ptKRMsg(k) { return "PTKR1|" + (k.v | 0) + "|" + (k.date || "") + "|" + k.keys.map(x => x.name + "," + x.x + "," + x.y).join(";"); }
+async function ptSigOk(keys, sigB64, text) {
+  try { const sig = Uint8Array.from(atob(sigB64), c => c.charCodeAt(0)), data = new TextEncoder().encode(text);
+    for (const j of keys) { const k = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: j.x, y: j.y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, sig, data)) return true; } } catch (e) {}
+  return false; }
+/* sprawdzenie pliku: {ok, v – wersja listy, kr, why}; minV – najniższa dopuszczalna wersja listy */
+async function ptCheck(h, minV) {
+  const m = /<!--PTSIG:([A-Za-z0-9+\/=]+)-->\s*$/.exec(h); if (!m || !crypto.subtle) return { ok: false, why: "brak podpisu" };
+  const kr = ptKR(h), body = ptCanon(h);
+  if (kr && kr.sig) {
+    if (!(await ptSigOk(PT_ROOTS, kr.sig, ptKRMsg(kr)))) return { ok: false, why: "lista kluczy bez podpisu klucza głównego" };
+    if ((kr.v | 0) < (minV | 0)) return { ok: false, why: "starsza lista kluczy (" + (kr.v | 0) + " < " + (minV | 0) + ")" };
+    const ok = await ptSigOk(PT_ROOTS.concat(kr.keys), m[1], body);
+    return { ok, v: kr.v | 0, kr, why: ok ? "" : "podpis kluczem spoza listy" };
+  }
+  const ok = (minV | 0) === 0 && await ptSigOk(PT_LEGACY, m[1], body);
+  return { ok, v: 0, kr: null, why: ok ? "" : "brak ważnego podpisu" };
 }
 async function checked(r) {   // false = brak ważnego podpisu: nic nie zapisujemy, zgłaszamy administratorowi
-  if (await ptVerify(r.html)) return true;
-  try { call({ a: "rep", what: "sig", ver: String(r.ver || "") }); } catch (_) {}
+  let minV = 0; try { minV = +localStorage.getItem("pt_krv") || 0; } catch (_) {}
+  const c = await ptCheck(r.html, minV);
+  if (c.ok) { try { if (c.v > minV) localStorage.setItem("pt_krv", String(c.v)); } catch (_) {} return true; }
+  try { call({ a: "rep", what: "sig", ver: String(r.ver || "") + " (" + c.why + ")" }); } catch (_) {}
   return false;
 }
 function launch(html) {
